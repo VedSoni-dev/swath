@@ -1,0 +1,27 @@
+name: Test
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+concurrency: { group: "test-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: which xcodegen || brew install -q xcodegen
+      - run: xcodebuild -version; xcrun simctl list devices available | grep -m3 iPhone
+      - name: Logic tests
+        run: scripts/test.sh
+      - name: Whole app in a simulator
+        run: scripts/simulator.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator
+          path: |
+            build/shots
+            build/*.log
+          if-no-files-found: ignore
