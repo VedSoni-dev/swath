@@ -6,7 +6,7 @@ A free iPhone storage cleaner. It finds the copies, retakes, blurry shots and bi
 
 <p align="center"><img src="media/02-home.png" width="200" alt="Storage overview"> <img src="media/04-retakes.png" width="200" alt="Retakes with the best shot marked"> <img src="media/08-month.png" width="200" alt="Sorting a month"> <img src="media/09-contacts.png" width="200" alt="Duplicate contacts"></p>
 
-> **Early version.** Swath has not yet been run on a physical iPhone or in the iPhone simulator. The logic tests pass, and it was used by hand in a development build on a Mac with sample files. iOS's own permission and delete prompts, iCloud-only photos, large text sizes and big libraries are untested. The screenshots are from that Mac build.
+> **Early version.** Swath has not yet been run on a physical iPhone or in the iPhone simulator. The logic tests pass, and it was used by hand in a development build on a Mac with sample files. The publik sign-in was tested up to its real sign-in page, and past it only against a local stand-in. iOS's own permission and delete prompts, iCloud-only photos, large text sizes and big libraries are untested. The screenshots are from that Mac build.
 
 - **Copies.** The same picture saved more than once, even at another size. The largest one stays.
 - **Retakes.** Bursts and second tries, with the sharpest shot marked. Tap to change what goes.
@@ -20,7 +20,7 @@ You always review before anything is removed. iPhone then asks once more, and ph
 
 ## Privacy
 
-Your photos, videos and contacts never leave the phone. There is no networking code outside one file, [`Publik.swift`](Swath/Services/Publik.swift). It handles Sign in with publik in the version you install from publik, and it sends the app version, a random install ID and the fact that the app was opened. A build you make from this source has no publik token and makes no network requests.
+Your photos, videos and contacts never leave the phone. There is no networking code outside one file, [`Publik.swift`](Swath/Services/Publik.swift). It handles Sign in with publik, which Swath asks for once, the first time you open it. After that it tells publik the app version, a random install ID and that the app is in use, so publik can count users. It never sends anything about your library. Want a build with no networking at all? Delete `Swath/Resources/publik-app-token.txt` before you build, and Swath opens with no sign-in.
 
 ## What Swath can't do
 
@@ -33,7 +33,7 @@ You need an iPhone with iOS 17 or later, a USB cable, and a Mac or Windows PC.
 **With Iris**, publik's free install helper, on [Mac or Windows](https://publikhq.com/iris):
 
 1. Install Iris and sign in. On Windows, Iris also sets up Apple Devices from the Microsoft Store.
-2. Find Swath in Iris and choose to install it on your iPhone. Plug the phone in and tap Trust.
+2. Find [Swath](https://publikhq.com/swath) in Iris and choose to install it on your iPhone. Plug the phone in and tap Trust.
 3. Sign in with your Apple ID. A free one works. Iris uses it to sign Swath for your phone.
 4. If the phone asks, turn on Developer Mode in Settings, Privacy & Security, and trust your Apple ID in Settings, General, VPN & Device Management.
 
@@ -56,6 +56,7 @@ open Swath.xcodeproj   # pick your team under Signing & Capabilities, choose you
 | `scripts/test.sh` | Logic tests on this Mac, including Apple's Vision on a sample library |
 | `scripts/simulator.sh` | Uses the whole app in a fresh iPhone simulator: iOS prompts, deleting, compressing, merging |
 | `scripts/run-mac.sh` | Opens Swath in a phone-sized window on this Mac, on sample files only |
+| `scripts/fake-publik.py` | Stands in for publik's sign-in, for testing it without an account |
 | `scripts/make-ipa.sh` | Builds the unsigned `.ipa` |
 
 The sample library is made on your Mac from CC0 photos by `scripts/make-fixtures.swift`.

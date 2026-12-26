@@ -9,6 +9,7 @@ final class FlowTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
+        app.launchArguments = ["-nogate", "YES"]
         app.launch()
     }
 

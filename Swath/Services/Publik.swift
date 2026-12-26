@@ -1,6 +1,6 @@
 // Sign in with publik and usage counting, the iPhone version of the module at https://publikhq.com/sdk/publik.swift.md
-// (which is written for macOS). It runs only in builds that carry publik-app-token.txt, the ones published on publik.
-// A build from source has no token: it opens straight away and makes no network request at all.
+// (which is written for macOS). It runs when the build carries Swath/Resources/publik-app-token.txt, which is public by
+// design. Delete that file before building and Swath opens straight away and makes no network request at all.
 //
 // It never sees photos, videos or contacts. This file is the only networking code in the app.
 import Foundation
@@ -11,27 +11,44 @@ import WebKit
 enum Publik {
     static let appSlug = "swath"
     static var appVersion: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0" }
+    #if DEBUG
+    /// scripts/fake-publik.py stands in for publik when testing the sign-in.
+    static let origin = ProcessInfo.processInfo.environment["PUBLIK_ORIGIN"] ?? "https://publikhq.com"
+    #else
     static let origin = "https://publikhq.com"
+    #endif
 
     static let appToken: String = Bundle.main.url(forResource: "publik-app-token", withExtension: "txt")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) }?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-    static var isBundled: Bool { appToken.hasPrefix("pat_") }
+    static var isBundled: Bool {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "nogate") { return false }   // the simulator tests start past the sign-in
+        #endif
+        return appToken.hasPrefix("pat_")
+    }
 
     struct Install: Codable { var key: String; var installID: String; var embedURL: String?; var claimed = false }
     struct Failure: LocalizedError { let message: String; var errorDescription: String? { message } }
 
-    // MARK: the key, in the Keychain, on this iPhone only
+    // MARK: the key, in the Keychain, on this iPhone only. Should the Keychain refuse it, a protected file holds it instead:
+    // without either, every launch would ask for a new sign-in.
+
+    private static var file: URL { Folder.url(.applicationSupportDirectory).appendingPathComponent("publik.json") }
 
     private static var query: [CFString: Any] { [kSecClass: kSecClassGenericPassword, kSecAttrService: "publik", kSecAttrAccount: appSlug] }
     static func load() -> Install? {
         var out: CFTypeRef?
-        guard SecItemCopyMatching(query.merging([kSecReturnData: true]) { $1 } as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
+        guard SecItemCopyMatching(query.merging([kSecReturnData: true]) { $1 } as CFDictionary, &out) == errSecSuccess, let data = out as? Data else {
+            return (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(Install.self, from: $0) }
+        }
         return try? JSONDecoder().decode(Install.self, from: data)
     }
     static func save(_ install: Install?) {
         SecItemDelete(query as CFDictionary)
+        try? FileManager.default.removeItem(at: file)
         guard let install, let data = try? JSONEncoder().encode(install) else { return }
-        SecItemAdd(query.merging([kSecValueData: data, kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]) { $1 } as CFDictionary, nil)
+        let added = SecItemAdd(query.merging([kSecValueData: data, kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]) { $1 } as CFDictionary, nil)
+        if added != errSecSuccess { try? data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]) }
     }
 
     // MARK: requests
@@ -76,8 +93,11 @@ enum Publik {
 
     static func send(_ event: String) async {
         guard let install = load() else { return }
-        _ = try? await request("POST", "/api/v1/telemetry", body: ["v": 1, "app": appSlug, "install_id": install.installID, "event": event,
+        let answer = try? await request("POST", "/api/v1/telemetry", body: ["v": 1, "app": appSlug, "install_id": install.installID, "event": event,
                                                                     "app_version": appVersion, "os": "ios", "arch": "arm64"], key: install.key)
+        #if DEBUG
+        print("publik telemetry:", event, answer?.0 ?? -1)
+        #endif
     }
 
     // MARK: the gate
@@ -184,10 +204,10 @@ private struct SignInPage: UIViewRepresentable {
         private let done: () -> Void
         init(_ done: @escaping () -> Void) { self.done = done }
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
-            ["https", "about", "blob", "data"].contains(action.request.url?.scheme ?? "") ? .allow : .cancel
+            ["https", "about", "blob", "data"].contains(action.request.url?.scheme ?? "") || action.request.url?.absoluteString.hasPrefix(Publik.origin) == true ? .allow : .cancel
         }
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-            if webView.url?.host == "publikhq.com", webView.url?.path.hasPrefix("/embed/done") == true { done() }
+            if webView.url?.absoluteString.hasPrefix(Publik.origin + "/embed/done") == true { done() }
         }
     }
 }
