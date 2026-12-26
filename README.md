@@ -6,7 +6,7 @@ A free iPhone storage cleaner. It finds the copies, retakes, blurry shots and bi
 
 <p align="center"><img src="media/02-home.png" width="200" alt="Storage overview"> <img src="media/04-retakes.png" width="200" alt="Retakes with the best shot marked"> <img src="media/08-month.png" width="200" alt="Sorting a month"> <img src="media/09-contacts.png" width="200" alt="Duplicate contacts"></p>
 
-> **Status: 1.0.0, not released yet.** The logic tests pass, and every screen has been used by hand in the development build on a Mac with sample files. It has not yet run on an iPhone or in the iPhone simulator, so iOS's own permission and delete prompts are untested. The screenshots are from that Mac build.
+> **Early version.** Swath has not yet been run on a physical iPhone or in the iPhone simulator. The logic tests pass, and it was used by hand in a development build on a Mac with sample files. iOS's own permission and delete prompts, iCloud-only photos, large text sizes and big libraries are untested. The screenshots are from that Mac build.
 
 - **Copies.** The same picture saved more than once, even at another size. The largest one stays.
 - **Retakes.** Bursts and second tries, with the sharpest shot marked. Tap to change what goes.
