@@ -86,7 +86,7 @@ actor SignatureCache {
     private var entries: [String: Entry] = [:]
     private let url: URL?
 
-    init(url: URL? = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("signatures-v1.plist")) {
+    init(url: URL? = Folder.url(.cachesDirectory).appendingPathComponent("signatures-v1.plist")) {
         self.url = url
         if let url, let data = try? Data(contentsOf: url), let saved = try? PropertyListDecoder().decode([String: Entry].self, from: data) { entries = saved }
     }

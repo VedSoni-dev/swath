@@ -58,7 +58,7 @@ final class SampleContactBook: ContactBook, @unchecked Sendable {
 /// Contacts have no Recently Deleted, so every merge first writes the original cards to a .vcf file the person can open again.
 enum ContactBackup {
     static var folder: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Contact backups", isDirectory: true)
+        Folder.url(.documentDirectory).appendingPathComponent("Contact backups", isDirectory: true)
     }
 
     @discardableResult

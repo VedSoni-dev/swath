@@ -46,7 +46,7 @@ private struct VideoRow: View {
             Thumb(item: video, pixels: 240).frame(width: 84, height: 60).clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous)).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(Format.bytes(video.bytes)).font(.headline).monospacedDigit()
-                Text("\(Format.duration(video.duration)), \(min(video.width, video.height))p").font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                Text("\(Format.duration(video.duration)), \(Format.lines(video))").font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
                 if let date = video.created { Text(date.formatted(date: .abbreviated, time: .omitted)).font(.subheadline).foregroundStyle(.secondary) }
             }
         }

@@ -32,7 +32,7 @@ final class Library {
     private let cache = SignatureCache()
     private var signatures: [String: Signature] = [:]
     private var scanTask: Task<Void, Never>?
-    private let decisionsURL = URL.applicationSupportDirectory.appendingPathComponent("decisions.json")
+    private let decisionsURL = Folder.url(.applicationSupportDirectory).appendingPathComponent("decisions.json")
 
     init(photos: PhotoSource, book: ContactBook) {
         self.photos = photos
@@ -159,7 +159,6 @@ final class Library {
     }
 
     private func saveDecisions() {
-        try? FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
         if let data = try? JSONEncoder().encode(decisions) { try? data.write(to: decisionsURL, options: .atomic) }
     }
 }

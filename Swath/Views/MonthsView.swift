@@ -75,7 +75,7 @@ struct DeckView: View {
                                 .scaleEffect(1 - CGFloat(depth) * 0.05).offset(y: CGFloat(depth) * 14)
                                 .opacity(depth == 2 ? 0.6 : 1)
                                 .modifier(Dragged(offset: depth == 0 ? drag : .zero, calm: calm))
-                                .overlay { if depth == 0 { stamp } }
+                                .overlay { if depth == 0, drag != .zero { stamp } }
                                 .allowsHitTesting(depth == 0)
                                 .accessibilityHidden(depth != 0)
                         }
