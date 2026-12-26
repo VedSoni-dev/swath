@@ -19,7 +19,7 @@ struct SwathApp: App {
     }
 
     var body: some Scene {
-        WindowGroup { RootView().environment(library).tint(Color.accentColor) }
+        WindowGroup { RootView().environment(library).tint(Color.accentColor).modifier(Debug.Look()) }
     }
 }
 
@@ -61,6 +61,9 @@ struct RootView: View {
         #endif
         .task {
             if let start = Debug.tab { welcomed = true; tab = start }
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "screen") == "welcome" { welcomed = false }
+            #endif
             if Debug.scans { library.scan() }
         }
     }
@@ -69,6 +72,14 @@ struct RootView: View {
 /// Opens a given screen for screenshots in development builds. Always inert in a release.
 enum Debug {
     #if DEBUG
+    /// `-look light|dark` and `-big YES`, to check appearances without changing the Mac's own settings.
+    struct Look: ViewModifier {
+        func body(content: Content) -> some View {
+            let look = UserDefaults.standard.string(forKey: "look"), big = UserDefaults.standard.bool(forKey: "big")
+            content.preferredColorScheme(look == "light" ? .light : look == "dark" ? .dark : nil)
+                .transformEnvironment(\.dynamicTypeSize) { if big { $0 = .accessibility2 } }
+        }
+    }
     private static var screen: String? { UserDefaults.standard.string(forKey: "screen") }
     static var scans: Bool { screen != nil && screen != "start" }
     static var tab: RootView.Tab? {
@@ -78,6 +89,7 @@ enum Debug {
     static var pile: [Pile] { screen.flatMap(Pile.init).map { [$0] } ?? [] }
     static var month: [String] { screen.flatMap { $0.hasPrefix("20") ? [$0] : nil } ?? [] }
     #else
+    typealias Look = EmptyModifier
     static let scans = false
     static let tab: RootView.Tab? = nil
     static let pile: [Pile] = []

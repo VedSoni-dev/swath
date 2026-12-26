@@ -120,6 +120,7 @@ private struct Stack: View {
                 Thumb(item: item, pixels: 160).frame(width: 44, height: 44)
                     .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                     .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Color(.secondarySystemGroupedBackground), lineWidth: 1.5) }
+                    .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(.primary.opacity(0.1), lineWidth: 0.5) }
                     .rotationEffect(.degrees(Double(index) * 7)).offset(x: CGFloat(index) * 5)
             }
         }

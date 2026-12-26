@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 1,
+  "slug": "swath",
+  "name": "Swath",
+  "summary": "Free iPhone storage cleaner. Finds copies, retakes, blurry shots and big videos.",
+  "version": "v1.0.0",
+  "license": "MIT",
+  "repository": {
+    "owner": "VedSoni-dev",
+    "repo": "swath",
+    "tag": "v1.0.0",
+    "defaultBranch": "main"
+  },
+  "publisher": {
+    "githubLogin": "VedSoni-dev"
+  },
+  "category": "Productivity",
+  "alternativeTo": "Cleanup",
+  "outputType": "mobile_app",
+  "platforms": {
+    "macos": true,
+    "windows": true
+  },
+  "mobileTargets": {
+    "ios": true,
+    "android": false
+  },
+  "artifacts": [
+    {
+      "platform": "ios",
+      "arch": "arm64",
+      "name": "Swath-1.0.0.ipa",
+      "url": "https://github.com/VedSoni-dev/swath/releases/download/v1.0.0/Swath-1.0.0.ipa",
+      "sizeBytes": 0,
+      "type": "ipa",
+      "sha256": "FILL_FROM_RELEASE"
+    }
+  ],
+  "declaredMacSignature": "unsigned",
+  "declaredWindowsSignature": "unsigned",
+  "run": {
+    "packageManager": "none",
+    "installCommand": "",
+    "runCommand": "",
+    "extraToolchains": []
+  },
+  "credentials": [],
+  "permissions": [],
+  "publikApi": {
+    "enabled": false,
+    "products": []
+  },
+  "about": "Swath is a free storage cleaner for iPhone. It finds what fills your camera roll and helps you clear it, and your photos and contacts never leave the phone.\n\n## What you can do\n- Find pictures saved more than once, and extra shots of the same moment with the sharpest one marked.\n- Collect blurry photos and screenshots in one place.\n- Make large videos smaller, and see the real new size before you decide.\n- Go through a month one photo at a time: swipe right to keep, left to set aside.\n- Merge contacts you saved twice. The original cards are backed up first.\n\nYou review everything before it goes, iPhone asks once more, and photos wait in Recently Deleted for up to 30 days.\n\n## How to set it up\n1. Press Install on this page. Iris, publik's free helper for Mac and Windows, puts Swath on your iPhone with a USB cable.\n2. Sign in with your Apple ID in Iris. With a free Apple ID the app works for 7 days, then you install it again to renew.\n3. Open Swath and press Sign in with publik.\n4. Press Look through my photos and allow access to all photos."
+}
